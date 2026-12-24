@@ -94,7 +94,9 @@ export default function Home() {
 
   const fetchEthereumBalance = async (address: string): Promise<string> => {
     try {
-      const response = await fetch("https://eth-mainnet.g.alchemy.com/v2/7ge-LLlsWzPMtoQ4Ab_ue", {
+      const rpcUrl = process.env.NEXT_PUBLIC_ETH_RPC_URL;
+      if (!rpcUrl) return "Not configured";
+      const response = await fetch(rpcUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -107,6 +109,7 @@ export default function Home() {
         })
       });
 
+      if (!response.ok) return "Error";
       const data = await response.json();
       if (data.result) {
         // Convert from wei to ETH
@@ -114,7 +117,7 @@ export default function Home() {
         const balanceInEth = Number(balanceInWei) / Math.pow(10, 18);
         return balanceInEth.toFixed(6);
       }
-      return "0.000000";
+      return "Error";
     } catch {
       return "Error";
     }
@@ -122,7 +125,9 @@ export default function Home() {
 
   const fetchSolanaBalance = async (address: string): Promise<string> => {
     try {
-      const response = await fetch("https://solana-mainnet.g.alchemy.com/v2/7ge-LLlsWzPMtoQ4Ab_ue", {
+      const rpcUrl = process.env.NEXT_PUBLIC_SOL_RPC_URL;
+      if (!rpcUrl) return "Not configured";
+      const response = await fetch(rpcUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -135,6 +140,7 @@ export default function Home() {
         })
       });
 
+      if (!response.ok) return "Error";
       const data = await response.json();
       if (data.result && data.result.value !== undefined) {
         // Convert from lamports to SOL
@@ -142,7 +148,7 @@ export default function Home() {
         const balanceInSol = balanceInLamports / Math.pow(10, 9);
         return balanceInSol.toFixed(6);
       }
-      return "0.000000";
+      return "Error";
     } catch {
       return "Error";
     }
